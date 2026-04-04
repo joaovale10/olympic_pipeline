@@ -10,8 +10,33 @@ Implements a **Medallion Architecture (Bronze → Silver → Gold)** locally in 
 
 > Editable version: [architecture.drawio](diagrams/architecture.drawio)
 
-> **Nota:** Databricks Workflows orquestra as transformações. ADF permanece disponível como
+> **Note:** Databricks Workflows orquestra as transformações. ADF permanece disponível como
 > conector para ingestão de fontes externas (APIs REST, SFTP, bases relacionais) se necessário.
+
+---
+
+## Architecture Justification
+
+The IOC's data must remain under its full ownership and control. The proposed platform runs
+entirely on **Microsoft Azure PaaS** — no SaaS provider stores, processes, or accesses IOC data.
+All assets reside in the IOC's own Azure tenant (ADLS Gen2 + Delta Lake).
+
+**Data quality is built in layers.** Raw data is preserved intact (Bronze), then cleaned and
+validated (Silver), and finally shaped into analytics-ready models (Gold). If a defect is found
+at any stage, we re-process from the original — nothing is ever lost.
+
+**The platform scales from dashboards to deep learning** on a single engine. Azure Databricks
+handles batch processing with auto-scaling clusters, serves BI queries through a serverless SQL
+Warehouse, and provides GPU clusters for machine learning and deep learning workloads (PyTorch,
+TensorFlow) with integrated experiment tracking (MLflow).
+
+**Governance is not an add-on — it is embedded.** Unity Catalog enforces access control at
+column and row level, tracks data lineage automatically, and provides audit logs and data
+quality rules across every layer — essential for an organisation of the IOC's regulatory scope.
+
+**Cost stays proportional to usage.** PaaS services scale to zero when idle. Self-hosted
+dashboards (Apache Superset) eliminate recurring SaaS BI licence costs. No vendor lock-in:
+all data is stored in open formats (Delta/Parquet) on IOC-owned storage.
 
 ---
 
