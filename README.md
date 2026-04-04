@@ -14,15 +14,6 @@ Implements a **Medallion Architecture (Bronze → Silver → Gold)** locally in 
 > conector para ingestão de fontes externas (APIs REST, SFTP, bases relacionais) se necessário.
 
 ---
-Architecture Justification: A Sovereign Lakehouse for the IOC
-
-The proposed platform is built on a fully-owned Microsoft Azure PaaS ecosystem, ensuring total digital sovereignty. Unlike opaque SaaS solutions, every byte of IOC data remains within the IOC’s tenant, processed by Azure Databricks and stored in open-standard Delta/Parquet formats. This eliminates vendor lock-in and ensures the Committee retains 100% control over its historical assets.
-
-Data integrity is guaranteed through a Medallion Architecture. Raw telemetry and event data are preserved in the Bronze layer, refined and validated in Silver, and transformed into high-performance Star Schemas in Gold. This layered approach, supported by SCD (Slowly Changing Dimensions), allows for precise historical tracking of athlete and NOC performance over decades.
-
-The platform unifies BI and AI on a single engine. From standard batch reporting to GPU-accelerated Deep Learning for biomechanical analysis, the environment scales elastically. Integrated MLflow ensures rigorous experiment tracking, while Apache Superset on Azure Container Apps provides enterprise-grade visualization without recurring SaaS licensing overhead.
-
-Governance is native, not an afterthought. Unity Catalog provides a unified interface for fine-grained access control, automated data lineage, and audit logs. This ensures compliance with global data regulations while providing a "Single Source of Truth" that is transparent, secure, and ready for the future of Olympic intelligence.
 ## Architecture Justification: A Sovereign Lakehouse for the IOC
 
 The proposed platform is built on a **fully-owned Microsoft Azure PaaS ecosystem**, ensuring total digital sovereignty. Unlike opaque SaaS solutions, every byte of IOC data remains within the IOC’s tenant, processed by **Azure Databricks** and stored in open-standard Delta/Parquet formats. This eliminates vendor lock-in and ensures the Committee retains 100% control over its historical assets.
