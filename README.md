@@ -4,84 +4,69 @@ A batch data pipeline built for the International Olympic Committee (IOC) analyt
 
 Implements a **Medallion Architecture (Bronze → Silver → Gold)** locally in Python, mirroring the proposed production stack on **Azure + Databricks**.
 
----
-
-## Architecture Justification
-
-The IOC analytics platform is built on a **Modern Data Lakehouse** over Microsoft Azure, combining the flexibility
-of a data lake with the governance of a data warehouse — without any SaaS dependency.
-
-**Storage — ADLS Gen2**: All data resides in the IOC's own Azure tenant in Azure Data Lake Storage Gen2.
-The organisation retains full ownership and sovereignty over its data; there is no vendor lock-in on storage.
-
-**Orchestration — Azure Data Factory**: ADF provides managed, serverless batch orchestration with native
-connectors to 100+ sources. Pipelines are version-controlled and monitored through Azure Monitor.
-
-**Processing — Azure Databricks (PySpark)**: Databricks is a PaaS compute layer; the IOC controls the
-infrastructure while benefiting from auto-scaling Spark clusters. GPU-enabled clusters support ML and
-deep learning workloads (PyTorch, TensorFlow) alongside traditional batch analytics — all on the same
-platform. MLflow, natively integrated, provides experiment tracking and model registry.
-
-**Governance — Unity Catalog**: Provides a unified governance layer across all data assets: fine-grained
-access control (column- and row-level), automated data lineage, data quality rules, and a searchable
-data catalogue. This is critical for regulatory compliance and auditability.
-
-**Visualisation — Apache Superset on Azure Container Apps**: An open-source BI layer deployed as a
-container, avoiding SaaS BI costs and keeping dashboards within the IOC's own infrastructure.
-
-**Data Format — Delta Lake**: ACID transactions, schema enforcement, and time-travel capabilities on
-top of Parquet files in ADLS Gen2. The Medallion Architecture (Bronze → Silver → Gold) ensures data
-quality improves progressively through each layer.
-
-This architecture gives the IOC full data ownership, enterprise-grade governance, and a single platform
-that scales from batch analytics to deep learning — without ceding control to any SaaS provider.
-
----
-
 ## Architecture Diagram
 
 ```mermaid
-flowchart LR
-    subgraph Sources["Data Sources"]
+flowchart TB
+    subgraph Sources["DATA SOURCES"]
         S1["CSV / API / IoT"]
     end
 
-    subgraph Orchestration["Azure Data Factory"]
-        ADF["ADF Pipelines<br/>(batch scheduling)"]
+    subgraph Orchestration["ORCHESTRATION"]
+        DW["Databricks Workflows<br/>(batch scheduling + DAGs)"]
+        ADF["ADF<br/>(external source ingestion)"]
     end
 
-    subgraph Storage["ADLS Gen2 — IOC Tenant"]
+    subgraph Storage["STORAGE — ADLS Gen2 (IOC Tenant)"]
         B["Bronze<br/>Raw Parquet"]
         SV["Silver<br/>Clean Parquet"]
         G["Gold<br/>Delta Tables"]
+        DL["Delta Lake format<br/>(ACID · Time Travel · Schema Enforcement)"]
     end
 
-    subgraph Compute["Azure Databricks"]
-        SPARK["PySpark<br/>Batch Jobs"]
-        UC["Unity Catalog<br/>Governance · Lineage · ACL"]
-        ML["MLflow + GPU Clusters<br/>ML / Deep Learning"]
+    subgraph Processing["PROCESSING"]
+        SPARK["Azure Databricks<br/>(PySpark) + dbt"]
     end
 
-    subgraph BI["Visualisation"]
+    subgraph Analytics["ANALYTICS"]
+        SQLWH["Databricks SQL<br/>Warehouse"]
         SS["Apache Superset<br/>Azure Container Apps"]
     end
 
-    S1 --> ADF
-    ADF --> B
+    subgraph MLDL["ML / DL"]
+        ML["Databricks MLflow<br/>+ AutoML / PyTorch<br/>(GPU clusters)"]
+    end
+
+    subgraph Governance["GOVERNANCE LAYER"]
+        UC["Unity Catalog<br/>Data Catalog · Lineage · ACL · Data Quality · Audit Logs"]
+    end
+
+    S1 --> DW
+    S1 -.->|external sources| ADF
+    ADF -.-> B
+    DW --> B
     B --> SPARK
     SPARK --> SV
     SV --> SPARK
     SPARK --> G
-    G --> UC
-    UC --> SS
-    UC --> ML
+    G --> SQLWH
+    SQLWH --> SS
+    G --> ML
+    G --- UC
+    SV --- UC
+    B --- UC
 
     style Sources fill:#e8f4fd,stroke:#2196F3
     style Orchestration fill:#fff3e0,stroke:#FF9800
     style Storage fill:#e8f5e9,stroke:#4CAF50
-    style Compute fill:#fce4ec,stroke:#E91E63
-    style BI fill:#f3e5f5,stroke:#9C27B0
+    style Processing fill:#fce4ec,stroke:#E91E63
+    style Analytics fill:#f3e5f5,stroke:#9C27B0
+    style MLDL fill:#fff9c4,stroke:#FFC107
+    style Governance fill:#e0f2f1,stroke:#009688
 ```
+
+> **Nota:** Databricks Workflows orquestra as transformações. ADF permanece disponível como
+> conector para ingestão de fontes externas (APIs REST, SFTP, bases relacionais) se necessário.
 
 ---
 
@@ -164,7 +149,9 @@ flowchart LR
 | `data/gold/` folder | Unity Catalog — managed Delta tables |
 | pandas + pyarrow | Apache Spark (PySpark) |
 | Python scripts | Databricks Workflows (batch jobs) |
-| Parquet files | Delta Lake format |
+| Parquet files | Delta Lake format (ACID, time travel) |
+| SQL transforms in `gold.py` | dbt (dbt-databricks adapter) — tests, docs, lineage |
+| — | Databricks SQL Warehouse (serverless BI queries) |
 | — | Unity Catalog (lineage, access control, data quality) |
 
 > Azure Databricks is **PaaS** — the IOC retains full data sovereignty.  
