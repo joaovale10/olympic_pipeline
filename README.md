@@ -68,43 +68,11 @@ flowchart TB
 > **Nota:** Databricks Workflows orquestra as transformações. ADF permanece disponível como
 > conector para ingestão de fontes externas (APIs REST, SFTP, bases relacionais) se necessário.
 
+Uma versão detalhada para apresentação está disponível em `diagrams/architecture.drawio` (abrir com [draw.io](https://app.diagrams.net)).
+
 ---
 
 ## Pipeline Architecture (Local ↔ Azure)
-
-```
-┌──────────────────────────────────────────────────────────────────┐
-│                        DATA SOURCES                              │
-│         athlete_events.csv          noc_regions.csv              │
-└─────────────────────────┬────────────────────────────────────────┘
-                          │
-                     [ Extract ]
-                          │
-┌─────────────────────────▼────────────────────────────────────────┐
-│  BRONZE  —  Raw Parquet, zero transformations                    │
-│  data/bronze/athlete_events.parquet                              │
-│  data/bronze/noc_regions.parquet                                 │
-└─────────────────────────┬────────────────────────────────────────┘
-                          │
-                     [ Silver ]
-                          │
-┌─────────────────────────▼────────────────────────────────────────┐
-│  SILVER  —  Cleaned, validated, cast to correct types            │
-│  data/silver/athlete_events.parquet                              │
-│  data/silver/noc_regions.parquet                                 │
-└─────────────────────────┬────────────────────────────────────────┘
-                          │
-                      [ Gold ]
-                          │
-┌─────────────────────────▼────────────────────────────────────────┐
-│  GOLD  —  Star Schema (fact + dimension tables)                  │
-│  data/gold/dim_athlete.parquet    ← SCD Type 2 on NOC field      │
-│  data/gold/dim_event.parquet                                     │
-│  data/gold/dim_edition.parquet                                   │
-│  data/gold/dim_country.parquet                                   │
-│  data/gold/fact_result.parquet                                   │
-└──────────────────────────────────────────────────────────────────┘
-```
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
@@ -286,8 +254,12 @@ olympic_pipeline/
 │   ├── silver.py          # Clean and validate data (Silver layer)
 │   ├── gold.py            # Build star schema with SCD2 (Gold layer)
 │   └── load.py            # Write Gold tables to Parquet
+├── tests/
+│   └── test_scd2.py       # Unit tests for SCD Type 2 logic
+├── diagrams/
+│   └── architecture.drawio # Architecture diagram (draw.io)
 ├── main.py                # Pipeline entry point
-├── pyproject.toml         # mypy configuration
+├── pyproject.toml         # Project metadata + mypy strict config
 ├── requirements.txt       # Python dependencies
 └── README.md
 ```
@@ -297,8 +269,8 @@ olympic_pipeline/
 ## Setup & Run
 
 ```bash
-# 1. Install dependencies
-pip install -r requirements.txt
+# 1. Install in editable mode (includes dependencies)
+pip install -e ".[dev]"
 
 # 2. Place source CSVs one level above the project folder:
 #    ../athlete_events.csv
@@ -309,6 +281,9 @@ python main.py
 
 # 4. Type check
 mypy pipeline/ main.py
+
+# 5. Run tests
+pytest tests/ -v
 ```
 
 ### Expected output
@@ -351,3 +326,4 @@ mypy pipeline/ main.py
 | `pandas` | ≥ 2.0 | Data processing |
 | `pyarrow` | ≥ 14.0 | Parquet read/write |
 | `mypy` | ≥ 1.8 | Static type checking |
+| `pytest` | ≥ 8.0 | Unit testing |

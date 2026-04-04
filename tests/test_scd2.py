@@ -33,7 +33,7 @@ class TestSCD2SingleNOC:
             ]
         )
         dim = build_dim_athlete_scd2(df)
-        assert dim.iloc[0]["is_current"] is True
+        assert dim.iloc[0]["is_current"] == True  # noqa: E712
 
     def test_single_noc_valid_to_is_none(self) -> None:
         df = _make_athletes(
@@ -43,7 +43,7 @@ class TestSCD2SingleNOC:
             ]
         )
         dim = build_dim_athlete_scd2(df)
-        assert dim.iloc[0]["valid_to"] is None
+        assert pd.isna(dim.iloc[0]["valid_to"])
 
 
 class TestSCD2NOCChange:
@@ -74,7 +74,7 @@ class TestSCD2NOCChange:
         )
         dim = build_dim_athlete_scd2(df)
         old = dim[dim["noc"] == "URS"].iloc[0]
-        assert old["is_current"] is False
+        assert old["is_current"] == False  # noqa: E712
         assert old["valid_from"] == 1988
         assert old["valid_to"] == 1996  # Kimball: year the next record starts
 
@@ -89,8 +89,8 @@ class TestSCD2NOCChange:
         )
         dim = build_dim_athlete_scd2(df)
         current = dim[dim["noc"] == "RUS"].iloc[0]
-        assert current["is_current"] is True
-        assert current["valid_to"] is None
+        assert current["is_current"] == True  # noqa: E712
+        assert pd.isna(current["valid_to"])
 
 
 class TestSCD2Bounceback:

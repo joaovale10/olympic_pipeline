@@ -1,14 +1,8 @@
 """
 Olympic Data Pipeline — entry point.
 
-Local execution mirrors the Medallion architecture proposed for Azure:
+Local execution mirrors the Medallion architecture.
 
-  Bronze  →  ADLS Gen2 raw Parquet    (here: data/bronze/)
-  Silver  →  ADLS Gen2 clean Parquet  (here: data/silver/)
-  Gold    →  Unity Catalog Delta       (here: data/gold/)
-
-Run:
-    python main.py
 """
 
 from pathlib import Path

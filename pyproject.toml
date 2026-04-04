@@ -14,6 +14,9 @@ dev = [
     "pytest>=8.0.0",
 ]
 
+[tool.setuptools.packages.find]
+include = ["pipeline*"]
+
 [tool.mypy]
 python_version = "3.11"
 disallow_untyped_defs = true
