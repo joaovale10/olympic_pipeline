@@ -6,69 +6,12 @@ Implements a **Medallion Architecture (Bronze → Silver → Gold)** locally in 
 
 ## Architecture Diagram
 
-```mermaid
-flowchart TB
-    subgraph Sources["DATA SOURCES"]
-        S1["CSV / API / IoT"]
-    end
+![Architecture](diagrams/architecture.drawio.svg)
 
-    subgraph Orchestration["ORCHESTRATION"]
-        DW["Databricks Workflows<br/>(batch scheduling + DAGs)"]
-        ADF["ADF<br/>(external source ingestion)"]
-    end
-
-    subgraph Storage["STORAGE — ADLS Gen2 (IOC Tenant)"]
-        B["Bronze<br/>Raw Parquet"]
-        SV["Silver<br/>Clean Parquet"]
-        G["Gold<br/>Delta Tables"]
-        DL["Delta Lake format<br/>(ACID · Time Travel · Schema Enforcement)"]
-    end
-
-    subgraph Processing["PROCESSING"]
-        SPARK["Azure Databricks<br/>(PySpark) + dbt"]
-    end
-
-    subgraph Analytics["ANALYTICS"]
-        SQLWH["Databricks SQL<br/>Warehouse"]
-        SS["Apache Superset<br/>Azure Container Apps"]
-    end
-
-    subgraph MLDL["ML / DL"]
-        ML["Databricks MLflow<br/>+ AutoML / PyTorch<br/>(GPU clusters)"]
-    end
-
-    subgraph Governance["GOVERNANCE LAYER"]
-        UC["Unity Catalog<br/>Data Catalog · Lineage · ACL · Data Quality · Audit Logs"]
-    end
-
-    S1 --> DW
-    S1 -.->|external sources| ADF
-    ADF -.-> B
-    DW --> B
-    B --> SPARK
-    SPARK --> SV
-    SV --> SPARK
-    SPARK --> G
-    G --> SQLWH
-    SQLWH --> SS
-    G --> ML
-    G --- UC
-    SV --- UC
-    B --- UC
-
-    style Sources fill:#e8f4fd,stroke:#2196F3
-    style Orchestration fill:#fff3e0,stroke:#FF9800
-    style Storage fill:#e8f5e9,stroke:#4CAF50
-    style Processing fill:#fce4ec,stroke:#E91E63
-    style Analytics fill:#f3e5f5,stroke:#9C27B0
-    style MLDL fill:#fff9c4,stroke:#FFC107
-    style Governance fill:#e0f2f1,stroke:#009688
-```
+> Editable version: [architecture.drawio](diagrams/architecture.drawio)
 
 > **Nota:** Databricks Workflows orquestra as transformações. ADF permanece disponível como
 > conector para ingestão de fontes externas (APIs REST, SFTP, bases relacionais) se necessário.
-
-Uma versão detalhada para apresentação está disponível em `diagrams/architecture.drawio` (abrir com [draw.io](https://app.diagrams.net)).
 
 ---
 

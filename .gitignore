@@ -23,8 +23,5 @@ venv/
 .DS_Store
 Thumbs.db
 
-# Diagrams
-diagrams/
-
 # CI (kept locally, not in repo)
 .github/
