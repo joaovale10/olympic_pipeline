@@ -17,9 +17,9 @@ Implements a **Medallion Architecture (Bronze → Silver → Gold)** locally in 
 
 ## Architecture Justification
 
-The IOC's data must remain under its full ownership and control. The proposed platform runs
-entirely on **Microsoft Azure PaaS** — no SaaS provider stores, processes, or accesses IOC data.
-All assets reside in the IOC's own Azure tenant (ADLS Gen2 + Delta Lake).
+The proposed platform runs entirely on **Microsoft Azure PaaS** — from storage (ADLS Gen2)
+to processing (Databricks) to visualisation (Apache Superset on Container Apps). No SaaS
+provider stores, processes, or accesses IOC data; all assets reside in the IOC's own Azure tenant.
 
 **Data quality is built in layers.** Raw data is preserved intact (Bronze), then cleaned and
 validated (Silver), and finally shaped into analytics-ready models (Gold). If a defect is found
