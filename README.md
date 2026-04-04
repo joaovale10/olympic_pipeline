@@ -65,10 +65,6 @@ Implements a **Medallion Architecture (Bronze → Silver → Gold)** locally in 
 | — | Databricks SQL Warehouse (serverless BI queries) |
 | — | Unity Catalog (lineage, access control, data quality) |
 
-> Azure Databricks is **PaaS** — the IOC retains full data sovereignty.  
-> Data resides in ADLS Gen2 under the IOC's own Azure tenant.  
-> No SaaS solutions are used.
-
 ---
 
 ## Star Schema
@@ -258,6 +254,24 @@ pytest tests/ -v
 ============================================================
   Pipeline complete — Gold layer summary
 ============================================================
+```
+
+---
+
+## Tests
+
+9 unit tests validate the SCD Type 2 logic in `dim_athlete`, independent of pipeline execution (no CSVs or disk I/O required):
+
+| Test Class | Scenario | Tests |
+|---|---|---|
+| `TestSCD2SingleNOC` | Athlete who never changed nationality | Single row, `is_current=True`, `valid_to=None` |
+| `TestSCD2NOCChange` | Nationality change (e.g. URS → RUS) | Two rows, old record closed (`valid_to` set), new record current |
+| `TestSCD2Bounceback` | Return to original NOC (A → B → A) | Three rows, only the last is `is_current=True` |
+| `TestSCD2SurrogateKeys` | Surrogate key integrity | Keys are unique and sequential across athletes |
+
+```bash
+pytest tests/ -v
+# ========================= 9 passed =========================
 ```
 
 ---
