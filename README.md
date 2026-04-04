@@ -14,29 +14,24 @@ Implements a **Medallion Architecture (Bronze → Silver → Gold)** locally in 
 > conector para ingestão de fontes externas (APIs REST, SFTP, bases relacionais) se necessário.
 
 ---
+Architecture Justification: A Sovereign Lakehouse for the IOC
 
-## Architecture Justification
+The proposed platform is built on a fully-owned Microsoft Azure PaaS ecosystem, ensuring total digital sovereignty. Unlike opaque SaaS solutions, every byte of IOC data remains within the IOC’s tenant, processed by Azure Databricks and stored in open-standard Delta/Parquet formats. This eliminates vendor lock-in and ensures the Committee retains 100% control over its historical assets.
 
-The proposed platform runs entirely on **Microsoft Azure PaaS** — from storage (ADLS Gen2)
-to processing (Databricks) to visualisation (Apache Superset on Container Apps). No SaaS
-provider stores, processes, or accesses IOC data; all assets reside in the IOC's own Azure tenant.
+Data integrity is guaranteed through a Medallion Architecture. Raw telemetry and event data are preserved in the Bronze layer, refined and validated in Silver, and transformed into high-performance Star Schemas in Gold. This layered approach, supported by SCD (Slowly Changing Dimensions), allows for precise historical tracking of athlete and NOC performance over decades.
 
-**Data quality is built in layers.** Raw data is preserved intact (Bronze), then cleaned and
-validated (Silver), and finally shaped into analytics-ready models (Gold). If a defect is found
-at any stage, we re-process from the original — nothing is ever lost.
+The platform unifies BI and AI on a single engine. From standard batch reporting to GPU-accelerated Deep Learning for biomechanical analysis, the environment scales elastically. Integrated MLflow ensures rigorous experiment tracking, while Apache Superset on Azure Container Apps provides enterprise-grade visualization without recurring SaaS licensing overhead.
 
-**The platform scales from dashboards to deep learning** on a single engine. Azure Databricks
-handles batch processing with auto-scaling clusters, serves BI queries through a serverless SQL
-Warehouse, and provides GPU clusters for machine learning and deep learning workloads (PyTorch,
-TensorFlow) with integrated experiment tracking (MLflow).
+Governance is native, not an afterthought. Unity Catalog provides a unified interface for fine-grained access control, automated data lineage, and audit logs. This ensures compliance with global data regulations while providing a "Single Source of Truth" that is transparent, secure, and ready for the future of Olympic intelligence.
+## Architecture Justification: A Sovereign Lakehouse for the IOC
 
-**Governance is not an add-on — it is embedded.** Unity Catalog enforces access control at
-column and row level, tracks data lineage automatically, and provides audit logs and data
-quality rules across every layer — essential for an organisation of the IOC's regulatory scope.
+The proposed platform is built on a **fully-owned Microsoft Azure PaaS ecosystem**, ensuring total digital sovereignty. Unlike opaque SaaS solutions, every byte of IOC data remains within the IOC’s tenant, processed by **Azure Databricks** and stored in open-standard Delta/Parquet formats. This eliminates vendor lock-in and ensures the Committee retains 100% control over its historical assets.
 
-**Cost stays proportional to usage.** PaaS services scale to zero when idle. Self-hosted
-dashboards (Apache Superset) eliminate recurring SaaS BI licence costs. No vendor lock-in:
-all data is stored in open formats (Delta/Parquet) on IOC-owned storage.
+Data integrity is guaranteed through a **Medallion Architecture**. Raw telemetry and event data are preserved in the Bronze layer, refined and validated in Silver, and transformed into high-performance Star Schemas in Gold. This layered approach, supported by **SCD (Slowly Changing Dimensions)**, allows for precise historical tracking of athlete and NOC performance over decades.
+
+The platform unifies BI and AI on a single engine. From standard batch reporting to **GPU-accelerated Deep Learning** for biomechanical analysis, the environment scales elastically. Integrated **MLflow** ensures rigorous experiment tracking, while **Apache Superset** on Azure Container Apps provides enterprise-grade visualization without recurring SaaS licensing overhead.
+
+Governance is native, not an afterthought. **Unity Catalog** provides a unified interface for fine-grained access control, automated data lineage, and audit logs. This ensures compliance with global data regulations while providing a "Single Source of Truth" that is transparent, secure, and ready for the future of Olympic intelligence.
 
 ---
 
